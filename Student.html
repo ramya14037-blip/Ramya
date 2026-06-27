@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trainer Session Attendance Dashboard</title>
+
+<style>
+body{
+    font-family:Arial, sans-serif;
+    background:#f4f4f4;
+    margin:20px;
+}
+
+.container{
+    width:90%;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:8px;
+    box-shadow:0 0 8px gray;
+}
+
+input,select{
+    padding:8px;
+    margin:5px;
+}
+
+button{
+    padding:8px 15px;
+    cursor:pointer;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+table,th,td{
+    border:1px solid #ccc;
+}
+
+th,td{
+    padding:10px;
+    text-align:center;
+}
+
+.present{
+    color:green;
+    font-weight:bold;
+}
+
+.absent{
+    color:red;
+    font-weight:bold;
+}
+
+h2,h3{
+    text-align:center;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Trainer Session Attendance Dashboard</h2>
+
+<input type="text" id="student" placeholder="Student Name">
+
+<select id="batch">
+<option>Batch A</option>
+<option>Batch B</option>
+<option>Batch C</option>
+</select>
+
+<input type="date" id="date">
+
+<select id="status">
+<option value="Present">Present</option>
+<option value="Absent">Absent</option>
+</select>
+
+<button onclick="addAttendance()">Save Attendance</button>
+
+<hr>
+
+<h3>Filter Attendance</h3>
+
+<select id="filterBatch" onchange="displayAttendance()">
+<option value="">All Batches</option>
+<option>Batch A</option>
+<option>Batch B</option>
+<option>Batch C</option>
+</select>
+
+<input type="date" id="filterDate" onchange="displayAttendance()">
+
+<table>
+
+<thead>
+
+<tr>
+<th>Student</th>
+<th>Batch</th>
+<th>Date</th>
+<th>Status</th>
+</tr>
+
+</thead>
+
+<tbody id="attendanceTable">
+
+</tbody>
+
+</table>
+
+<h3 id="percentage"></h3>
+
+</div>
+
+<script>
+
+let attendance=[];
+
+function addAttendance(){
+
+let student=document.getElementById("student").value;
+let batch=document.getElementById("batch").value;
+let date=document.getElementById("date").value;
+let status=document.getElementById("status").value;
+
+if(student=="" || date==""){
+alert("Please enter student name and date");
+return;
+}
+
+attendance.push({
+student,
+batch,
+date,
+status
+});
+
+document.getElementById("student").value="";
+document.getElementById("date").value="";
+
+displayAttendance();
+
+}
+
+function displayAttendance(){
+
+let batchFilter=document.getElementById("filterBatch").value;
+let dateFilter=document.getElementById("filterDate").value;
+
+let output="";
+
+let present=0;
+let total=0;
+
+attendance.forEach(function(item){
+
+if(
+(batchFilter=="" || item.batch==batchFilter)
+&&
+(dateFilter=="" || item.date==dateFilter)
+){
+
+output+=`
+<tr>
+
+<td>${item.student}</td>
+
+<td>${item.batch}</td>
+
+<td>${item.date}</td>
+
+<td class="${item.status=="Present" ? "present":"absent"}">
+${item.status}
+</td>
+
+</tr>
+`;
+
+total++;
+
+if(item.status=="Present"){
+present++;
+}
+
+}
+
+});
+
+document.getElementById("attendanceTable").innerHTML=output;
+
+let percentage=0;
+
+if(total>0){
+percentage=((present/total)*100).toFixed(2);
+}
+
+document.getElementById("percentage").innerHTML=
+"Attendance Percentage : "+percentage+"%";
+
+}
+
+</script>
+
+</body>
+</html>
